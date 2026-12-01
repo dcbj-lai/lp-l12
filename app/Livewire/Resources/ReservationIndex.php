@@ -311,7 +311,7 @@ class ReservationIndex extends Component
         $direction = ($byRequestDate ? $this->requestDateSort : $this->eventDateSort) === 'desc' ? 'desc' : 'asc';
         $dateColumn = $byRequestDate ? 'created_at' : 'start_datetime';
 
-        return ResourceReservation::with(['resource', 'rooms', 'equipment', 'items.resource', 'latestBillingEmail', 'latestPaymentReminder', 'paymentProofs', 'soaRevisions', 'latestCancellationRequest', 'latestGeneratedSoa'])
+        return ResourceReservation::with(['resource', 'rooms', 'equipment', 'items.resource', 'latestBillingEmail', 'latestPaymentReminder', 'paymentProofs', 'soaRevisions', 'latestCancellationRequest', 'latestGeneratedSoa', 'latestRequesterRevision'])
             ->withCount(['paymentSubmissions as pending_payment_count' => fn ($q) => $q->where('status', 'pending')])
             ->search($this->search)
             ->when($this->archiveFilter !== 'active' && in_array($this->statusFilter, ['all', 'deleted'], true), fn ($q) => $q->withTrashed())
@@ -429,7 +429,7 @@ class ReservationIndex extends Component
             return collect();
         }
 
-        return ResourceReservation::withTrashed()->with(['resource', 'rooms', 'equipment', 'latestBillingEmail', 'latestPaymentReminder', 'paymentProofs', 'soaRevisions', 'latestCancellationRequest', 'latestGeneratedSoa'])
+        return ResourceReservation::withTrashed()->with(['resource', 'rooms', 'equipment', 'latestBillingEmail', 'latestPaymentReminder', 'paymentProofs', 'soaRevisions', 'latestCancellationRequest', 'latestGeneratedSoa', 'latestRequesterRevision'])
             ->withCount(['paymentSubmissions as pending_payment_count' => fn ($q) => $q->where('status', 'pending')])
             ->where('recurrence_series_id', $this->selectedSeriesId)
             ->orderBy('start_datetime')->get();

@@ -1,4 +1,4 @@
-@props(['title', 'subtitle' => '', 'internal' => false])
+@props(['title', 'subtitle' => '', 'internal' => false, 'publicPage' => false])
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,14 +21,14 @@
                     <a class="facility-button facility-button--quiet" href="{{ route('dashboard') }}"><x-facilities.icon name="home" /> Portal</a>
                     <form method="post" action="{{ route('logout') }}">@csrf<button class="facility-button facility-button--outline" type="submit">Log out</button></form>
                 </nav>
-            @else
+            @elseif(!$publicPage)
                 <span class="facility-private"><x-facilities.icon name="lock" /> Private reservation link</span>
             @endif
         </div>
     </header>
     <main class="facility-main">
         <div class="facility-page-heading">
-            <p class="facility-eyebrow">{{ $internal ? 'Finance workspace' : 'Your reservation' }}</p>
+            <p class="facility-eyebrow">{{ $publicPage ? 'Room use' : ($internal ? 'Finance workspace' : 'Your reservation') }}</p>
             <h1>{{ $title }}</h1>
             @if($subtitle)<p class="facility-subtitle">{{ $subtitle }}</p>@endif
         </div>
@@ -39,7 +39,6 @@
         <footer class="facility-footer">
             <span>Life Portal · Facilities</span>
             <span>Need help? <a href="mailto:events.facilities@life.edu.ph">events.facilities@life.edu.ph</a></span>
-            <span>All schedules use Asia/Manila time.</span>
         </footer>
     </main>
 </body>

@@ -15,7 +15,7 @@
             <p>Event Name: {{ $this->booking->title }}</p>
             <p>Event Date: {{ $this->booking->start_datetime->format('M j, Y') }}@if (!$this->booking->start_datetime->isSameDay($this->booking->end_datetime))–{{ $this->booking->end_datetime->format('M j, Y') }}@endif</p>
             <p>Venue: {{ $this->booking->room_names }}</p>
-            <p>Event Time: {{ $this->booking->start_datetime->format('g:i A') }}–{{ $this->booking->end_datetime->format('g:i A') }} (Manila)</p>
+            <p>Event Time: {{ $this->booking->start_datetime->format('g:i A') }}–{{ $this->booking->end_datetime->format('g:i A') }}</p>
         </div>
         <flux:select wire:model.live="event_type" label="Event type" required><option value="">Select event type</option><option value="ministry">Ministry — PHP 1,200 / 4 hrs / room</option><option value="non_ministry">Non-Ministry — PHP 2,400 / 4 hrs / room</option></flux:select>
         <h3 class="font-semibold">Staff</h3>

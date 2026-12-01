@@ -11,6 +11,7 @@ class FacilityReservationArchiveService
 {
     // Children must be removed before the access links they reference.
     private const TABLES = [
+        'facility_requester_revisions',
         'facility_payment_overrides', 'facility_payment_proofs', 'facility_soa_revisions',
         'facility_billing_emails', 'facility_generated_soas', 'facility_payment_submissions',
         'facility_payment_links', 'facility_reservation_cancellations', 'facility_reservation_access_links',
@@ -81,7 +82,7 @@ class FacilityReservationArchiveService
             'resource_reservations' => ['floor_plan_path', 'gate_pass_path', 'attachment_path', 'soa_path', 'payment_proof_path'],
             'facility_payment_proofs' => ['path'], 'facility_soa_revisions' => ['previous_path', 'replacement_path'],
             'facility_generated_soas' => ['path'], 'facility_payment_submissions' => ['soa_path'],
-            'facility_billing_emails' => [], 'resource_reservation_edits' => [],
+            'facility_billing_emails' => [], 'resource_reservation_edits' => [], 'facility_requester_revisions' => [],
         ];
         foreach ($columns as $table => $fields) {
             $column = $table === 'resource_reservations' ? 'id' : 'reservation_id';
@@ -94,7 +95,7 @@ class FacilityReservationArchiveService
                     $snapshot = json_decode($row->snapshot, true) ?? [];
                     foreach (['soa_path', 'attachment'] as $field) $collect($snapshot[$field] ?? null);
                 }
-                if ($table === 'resource_reservation_edits') {
+                if (in_array($table, ['resource_reservation_edits', 'facility_requester_revisions'], true)) {
                     foreach (['before', 'after'] as $version) {
                         $snapshot = json_decode($row->{$version}, true) ?? [];
                         foreach ($columns['resource_reservations'] as $field) $collect($snapshot[$field] ?? null);

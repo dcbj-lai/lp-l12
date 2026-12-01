@@ -104,7 +104,7 @@
             <div class="space-y-5">
                 <div>
                     <flux:heading size="lg">{{ $bookedEquipment?->name }} bookings</flux:heading>
-                    <p class="text-sm text-zinc-500">Total quantity: {{ $bookedEquipment?->total_quantity }} · All times Asia/Manila</p>
+                    <p class="text-sm text-zinc-500">Total quantity: {{ $bookedEquipment?->total_quantity }}</p>
                     <p class="mt-1 text-sm text-zinc-500">Approved quantities are reserved. For Approval quantities are requests awaiting approval.</p>
                 </div>
                 <p class="text-sm text-zinc-500">Upcoming and ongoing bookings · Earliest event first</p>

@@ -1,6 +1,6 @@
 <h2>{{ $label }}</h2>
 <p><strong>{{ $details['title'] }}</strong> · #{{ $details['id'] }}</p>
-<p>{{ $details['schedule'] }} (Asia/Manila)</p>
+<p>{{ $details['schedule'] }}</p>
 <p>Rooms: {{ $details['rooms'] }}</p>
 @if ($details['reason'])<p>Reason: {{ $details['reason'] }}</p>@endif
 @if ($details['status'] === 'review')

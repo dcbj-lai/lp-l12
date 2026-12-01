@@ -9,7 +9,6 @@
                 <div class="facility-wide"><dt>Event schedule</dt><dd>{{ $reservation->start_datetime->format('M j, Y g:i A') }}–{{ $reservation->end_datetime->format('M j, Y g:i A') }}</dd></div>
                 <div class="facility-wide"><dt>Rooms</dt><dd>{{ $reservation->room_names }}</dd></div>
                 <div><dt>Payment due</dt><dd>{{ $reservation->payment_due_at?->format('M j, Y') ?? 'See SOA' }}</dd></div>
-                <div><dt>Time zone</dt><dd>Asia/Manila</dd></div>
             </dl>
             <a class="facility-button facility-button--outline facility-button--block" href="{{ route('facilities.payment.soa', $token) }}"><x-facilities.icon name="document" /> View SOA</a>
             <div class="facility-tip"><x-facilities.icon name="lock" /><p>Your proof is shared only with the authorized Facilities and Finance teams.</p></div>

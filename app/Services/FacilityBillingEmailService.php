@@ -23,6 +23,15 @@ class FacilityBillingEmailService
         $this->queueMessage($id, 'reminder', null, true);
     }
 
+    public function scheduledReminderDue(ResourceReservation $reservation): bool
+    {
+        if (!$reservation->payment_due_at) return false;
+        $due = $reservation->payment_due_at->copy()->startOfDay();
+        if ($due->isSameDay(today()->addDays(7))) return true;
+        $days = (int) $due->diffInDays(today(), false);
+        return $days >= 1 && ($days - 1) % 7 === 0;
+    }
+
     private function queueMessage(int $id, string $action, ?int $requestedBy, bool $scheduled = false): void
     {
         $copy = null;
@@ -51,12 +60,12 @@ class FacilityBillingEmailService
                         throw new \RuntimeException('Reminders require an unpaid, billed reservation with the current SOA sent.');
                     }
                     if ($scheduled) {
-                        if (!$reservation->payment_due_at->isSameDay(today()->addDays(7))) {
-                            throw new \RuntimeException('The seven-day reminder is not due today.');
+                        if (!$this->scheduledReminderDue($reservation)) {
+                            throw new \RuntimeException('The scheduled reminder is not due today.');
                         }
                         $alreadySent = FacilityBillingEmail::where('reservation_id', $id)->where('kind', 'upcoming')->where('status', 'sent')
                             ->get()->contains(fn ($email) => ($email->snapshot['soa_path'] ?? null) === $reservation->soa_path);
-                        if ($alreadySent) { throw new \RuntimeException('The current SOA has already received an upcoming reminder.'); }
+                        if ($reservation->payment_due_at->isFuture() && $alreadySent) { throw new \RuntimeException('The current SOA has already received an upcoming reminder.'); }
                     }
                     if (FacilityBillingEmail::where('reservation_id', $id)->whereIn('kind', ['upcoming', 'due_today', 'overdue'])->where('sent_at', '>=', today())->exists()) {
                         throw new \RuntimeException('A payment reminder has already been sent today.');

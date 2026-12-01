@@ -188,6 +188,7 @@
                     @endif
 
                     @if ($isFacilityAdmin)
+                        <flux:navlist.item href="{{ route('resources.terms-configuration') }}" icon="document-text" :active="request()->routeIs('resources.terms-configuration')">Room-use terms</flux:navlist.item>
                         <flux:navlist.item href="{{ route('resources.billing-configuration') }}" icon="cog-6-tooth" :active="request()->routeIs('resources.billing-configuration')">Billing configuration</flux:navlist.item>
                     @endif
 

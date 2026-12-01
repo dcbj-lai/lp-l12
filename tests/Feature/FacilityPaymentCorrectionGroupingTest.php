@@ -42,6 +42,8 @@ class FacilityPaymentCorrectionGroupingTest extends TestCase
         $other = $this->booking();
         $this->submission($other, 'OTHER-DATE');
         $this->get(route('facilities.payments.index', ['status' => 'correction']))->assertOk()
+            ->assertSee('data-correction-reservation="'.$booking->id.'"', false)
+            ->assertSee('Latest correction')
             ->assertViewHas('submissions', fn ($rows) => $rows->total() === 2 && $rows->contains('id', $latest->id))
             ->assertSee('3 corrections')->assertSee('LATEST-THREE')->assertSee('OTHER-DATE')
             ->assertDontSee('EARLIER-ONE')->assertDontSee('EARLIER-TWO');

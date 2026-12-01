@@ -17,6 +17,7 @@ class FacilityRequesterEmailActions
         $paymentUrl = !$pending ? app(FacilityPaymentVerificationService::class)->link($reservation) : null;
 
         return ['manage_url' => $manageUrl,
+            'revision_url' => $manageUrl && app(FacilityRequesterRevisionService::class)->canEdit($reservation) ? $manageUrl.'/edit' : null,
             'manage_label' => $reservation->start_datetime->isFuture() && !$review ? 'View / Cancel reservation' : 'View reservation',
             'payment_url' => $paymentUrl, 'payment_pending' => $pending && !$review];
     }
