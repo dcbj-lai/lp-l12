@@ -153,7 +153,7 @@
                                 </div>
                             @endif
                             <div @if (!$res->trashed() && $isFacilityAdmin && !$res->manually_archived_at && !$res->soa_path) style="padding-right: 3rem;" @endif>
-                                <p class="text-xs text-zinc-500">Reservation #{{ $res->id }} · Asia/Manila</p>
+                                <p class="text-xs text-zinc-500">Reservation #{{ $res->id }}</p>
                                 <dl class="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                                     <div><dt class="text-xs text-zinc-500">Event schedule</dt><dd>{{ $res->start_datetime->format('M j, Y g:i A') }}–{{ $res->end_datetime->format('M j, Y g:i A') }}</dd></div>
                                     <div><dt class="text-xs text-zinc-500">Rooms</dt><dd>{{ $res->room_names }}</dd></div>
@@ -195,6 +195,7 @@
                                 @include('livewire.resources.payment-proofs', ['reservation' => $res])
                             </div>
                             @include('livewire.resources.requester-cancellation', ['reservation' => $res])
+                            @include('livewire.resources.requester-revision', ['reservation' => $res])
                             @if ($res->completion_notes)<p class="text-sm whitespace-pre-line">Completion notes: {{ $res->completion_notes }}</p>@endif
                             @if ($res->paid_at) <div class="text-xs text-zinc-500">Paid {{ $res->paid_at->format('M j, Y') }}</div> @endif
                             <div class="flex flex-wrap gap-2">
@@ -309,6 +310,7 @@
                                 @include('livewire.resources.payment-proofs', ['reservation' => $occurrence])
                         </div>
                         @include('livewire.resources.requester-cancellation', ['reservation' => $occurrence])
+                        @include('livewire.resources.requester-revision', ['reservation' => $occurrence])
                         <div class="flex flex-wrap gap-2">
                             @if($isFacilityAdmin && !$occurrence->manually_archived_at && ($occurrence->trashed() || $occurrence->status !== 'approved' || $occurrence->is_archived))
                                 <flux:button size="sm" wire:click="archiveReservation({{ $occurrence->id }})">Archive</flux:button>

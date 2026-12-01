@@ -253,7 +253,7 @@ class FacilityReservationWorkflowTest extends TestCase
             ->set('event_date', '2026-10-06')
             ->set('start_time', '09:00')
             ->set('end_time', '10:00')
-            ->call('submitReservation')
+            ->set('room_terms_accepted', true)->call('submitReservation')
             ->assertHasErrors(['requester_name', 'floor_plan', 'number_of_pax', 'setup_arrangement', 'contact_number']);
     }
 
@@ -280,7 +280,7 @@ class FacilityReservationWorkflowTest extends TestCase
             ->set('recurrence', 'weekly')
             ->set('occurrences', 2)
             ->set('floor_plan', UploadedFile::fake()->create('plan.pdf', 100, 'application/pdf'))
-            ->call('submitReservation')
+            ->set('room_terms_accepted', true)->call('submitReservation')
             ->assertHasNoErrors();
 
         $this->assertDatabaseCount('resource_reservations', 2);
@@ -309,7 +309,7 @@ class FacilityReservationWorkflowTest extends TestCase
             ->set('start_time', '10:00')
             ->set('end_time', '09:00')
             ->set('floor_plan', UploadedFile::fake()->create('plan.pdf', 100, 'application/pdf'))
-            ->call('submitReservation')
+            ->set('room_terms_accepted', true)->call('submitReservation')
             ->assertHasErrors(['end_time']);
 
         $this->assertDatabaseCount('resource_reservations', 0);
@@ -341,7 +341,7 @@ class FacilityReservationWorkflowTest extends TestCase
             ->set('recurrence_ends', 'after')
             ->set('occurrences', 4)
             ->set('floor_plan', UploadedFile::fake()->create('plan.pdf', 100, 'application/pdf'))
-            ->call('submitReservation')
+            ->set('room_terms_accepted', true)->call('submitReservation')
             ->assertHasNoErrors();
 
         $this->assertSame(
@@ -421,7 +421,7 @@ class FacilityReservationWorkflowTest extends TestCase
             ->call('checkSchedule')
             ->assertSet('scheduleConflictWarnings', ['2026-10-06' => ['Room A']])
             ->set('floor_plan', UploadedFile::fake()->create('plan.pdf', 100, 'application/pdf'))
-            ->call('submitReservation')
+            ->set('room_terms_accepted', true)->call('submitReservation')
             ->assertHasNoErrors();
 
         $request = ResourceReservation::where('title', 'Conflicting workshop')->firstOrFail();

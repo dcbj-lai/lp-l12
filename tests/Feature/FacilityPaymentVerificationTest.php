@@ -95,6 +95,22 @@ class FacilityPaymentVerificationTest extends TestCase
         $this->assertSame('billed', $reservation->fresh()->billing_status);
     }
 
+    public function test_full_payment_acknowledgement_applies_only_to_confirmation_not_correction(): void
+    {
+        $reservation = $this->booking();
+        $submission = app(Payments::class)->submit($this->token($reservation), $this->data());
+        $this->actingAs($this->verifier())->post(route('facilities.payments.decide', $submission),
+            ['decision' => 'confirmed'])->assertSessionHasErrors('confirm_full_payment');
+        $this->assertSame('pending', $submission->fresh()->status);
+        $this->assertNull($reservation->fresh()->paid_at);
+        $this->post(route('facilities.payments.decide', $submission),
+            ['decision' => 'correction', 'review_note' => 'Payment amount does not match the SOA.'])
+            ->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame('correction', $submission->fresh()->status);
+        $this->assertSame('billed', $reservation->fresh()->billing_status);
+        $this->assertNull($reservation->fresh()->paid_at);
+    }
+
     public function test_all_role_holders_can_view_and_confirm_even_with_a_legacy_person_assignment(): void
     {
         $reservation = $this->booking(); $assigned = $this->verifier(); $other = $this->verifier();

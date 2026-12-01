@@ -460,9 +460,27 @@
         @enderror
     </div>
 
-    <!-- Submit -->
-    <flux:button wire:click="submitReservation" variant="primary" class="w-full py-3 text-sm font-semibold">
-        Submit Reservation
-    </flux:button>
-
+    <!-- Review terms before final submission -->
+    <flux:modal.trigger name="booking-room-terms">
+        <flux:button variant="primary" class="w-full py-3 text-sm font-semibold" x-on:click="$dispatch('reset-booking-terms')">Submit</flux:button>
+    </flux:modal.trigger>
+    <flux:modal name="booking-room-terms" class="booking-terms-modal" :dismissible="false">
+        <div class="space-y-4" x-data="{ reachedBottom: false, agreed: false, observer: null, init() { this.observer = new ResizeObserver(() => { const box = this.$refs.termsBody; if (box.clientHeight > 0 && box.scrollHeight <= box.clientHeight + 8) this.reachedBottom = true; }); this.observer.observe(this.$refs.termsBody); }, destroy() { this.observer?.disconnect(); } }" x-on:reset-booking-terms.window="reachedBottom = false; agreed = false; $wire.room_terms_accepted = false; $refs.termsBody.scrollTop = 0; $nextTick(() => { if ($refs.termsBody.clientHeight > 0 && $refs.termsBody.scrollHeight <= $refs.termsBody.clientHeight + 8) reachedBottom = true; })">
+            <h2 class="text-xl font-semibold">{{ $roomTerms['title'] }}</h2>
+            <p class="text-sm text-zinc-500">{{ $roomTerms['subtitle'] }}</p>
+            <div x-ref="termsBody" tabindex="0" aria-label="Room-use terms" class="overflow-y-auto rounded-lg border border-zinc-200 p-4 text-sm space-y-3" style="height:45vh;max-height:420px" x-on:scroll="if ($el.scrollTop + $el.clientHeight >= $el.scrollHeight - 8) reachedBottom = true">
+                @include('public.resources.room-terms-content', ['termsBody' => $roomTerms['body'], 'termsFormat' => $roomTerms['format']])
+            </div>
+            <label class="flex items-start gap-3 text-sm">
+                <input type="checkbox" wire:model="room_terms_accepted" x-model="agreed" :disabled="!reachedBottom" class="mt-1 rounded border-zinc-300">
+                <span>I have read and agree to the terms and conditions.</span>
+            </label>
+            @error('room_terms_accepted')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
+            @if($errors->any())<p role="alert" class="text-sm text-red-600">Please return to the booking form and correct the highlighted fields.</p>@endif
+            <div class="flex flex-wrap justify-end gap-2">
+                <flux:modal.close><flux:button>Back to booking</flux:button></flux:modal.close>
+                <flux:button wire:click="submitReservation" variant="primary" x-bind:disabled="!reachedBottom || !agreed" wire:loading.attr="disabled" wire:target="submitReservation">Agree &amp; Submit</flux:button>
+            </div>
+        </div>
+    </flux:modal>
 </div>

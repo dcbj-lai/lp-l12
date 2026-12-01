@@ -21,6 +21,18 @@ class FacilityBillingPreviewController extends Controller
             'paid_date' => today()->format('M j, Y'),
         ];
         if ($scenario === 'payment_received') { return view('emails.resource-booking.payment-received', compact('details')); }
-        return view('emails.resource-booking.billing', compact('details', 'kind'));
+        $requesterActions = [];
+        if ($scenario === 'overdue') {
+            // Only use the explicitly seeded disposable email demo, never a real reservation.
+            $demo = \App\Models\ResourceReservation::where('title', '[LOCAL TEST Dec1] Overdue reminder')
+                ->where('status', 'approved')->where('billing_status', 'billed')->whereNotNull('soa_path')->latest('id')->first();
+            if ($demo) {
+                $details = array_replace($details, ['title' => $demo->title, 'reservation_id' => $demo->id,
+                    'event_date' => $demo->start_datetime->format('M j, Y g:i A').'–'.$demo->end_datetime->format('M j, Y g:i A'),
+                    'room' => $demo->room_names, 'due_date' => $demo->payment_due_at?->format('M j, Y')]);
+                $requesterActions = app(\App\Services\FacilityRequesterEmailActions::class)->forReservation($demo, $demo->requester_email);
+            }
+        }
+        return view('emails.resource-booking.billing', compact('details', 'kind', 'requesterActions'));
     }
 }

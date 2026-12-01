@@ -231,6 +231,31 @@ class FacilityBillingEmailTest extends TestCase
         $this->assertSame(0, FacilityBillingEmail::count());
     }
 
+    public function test_overdue_reminders_start_next_day_repeat_weekly_and_stop_for_submitted_proof(): void
+    {
+        Mail::fake();
+        $this->travelTo(now()->setDate(2026, 12, 1)->setTime(8, 0));
+        $booking = $this->reservation(['billing_status' => 'billed', 'soa_email_pending' => false, 'payment_due_at' => today()]);
+        auth()->forgetUser();
+        foreach ([0 => 0, 1 => 1, 2 => 1, 7 => 1, 8 => 2, 9 => 2, 15 => 3] as $days => $count) {
+            $this->travelTo(\Carbon\Carbon::parse('2026-12-01 08:00:00', 'Asia/Manila')->addDays($days));
+            $this->artisan('facilities:payment-reminders')->assertSuccessful();
+            $this->artisan('facilities:payment-reminders')->assertSuccessful();
+            Mail::assertSent(FacilityBillingMail::class, $count);
+        }
+        $submission = $booking->paymentSubmissions()->create(['status' => 'pending', 'files' => [], 'soa_path' => $booking->soa_path, 'paid_on' => today(), 'reference' => 'TEST']);
+        $this->travel(7)->days();
+        $this->artisan('facilities:payment-reminders')->assertSuccessful();
+        Mail::assertSent(FacilityBillingMail::class, 3);
+        $submission->update(['status' => 'correction']);
+        $this->artisan('facilities:payment-reminders')->assertSuccessful();
+        Mail::assertSent(FacilityBillingMail::class, 4);
+        $booking->update(['billing_status' => 'paid', 'paid_at' => now()]);
+        $this->travel(7)->days();
+        $this->artisan('facilities:payment-reminders')->assertSuccessful();
+        Mail::assertSent(FacilityBillingMail::class, 4);
+    }
+
     public function test_reupload_resets_due_date_and_delayed_email_preserves_upload_due_date(): void
     {
         Mail::fake();

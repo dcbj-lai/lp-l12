@@ -1,4 +1,6 @@
-<x-layouts.facilities title="Manage your reservation" subtitle="Review your event details and choose any upcoming dates you need to cancel.">
+<x-layouts.facilities title="Manage your reservation" subtitle="Review your event details, request revisions, or cancel upcoming dates.">
+    @if(session('revision_submitted'))<div role="status" class="facility-alert"><x-facilities.icon name="check" /><p>Revision submitted. Your booking is now For Approval. Revisions are not guaranteed; any previous approval no longer applies.</p></div>@endif
+    @if(session('revision_unavailable'))<div role="alert" class="facility-alert facility-alert--red"><p>Revisions are unavailable within 3 days of the event, or for cancelled, rejected, archived, or deleted bookings. Contact events.facilities@life.edu.ph.</p></div>@endif
     @if(session('cancellation_submitted'))
         <div role="status" class="facility-alert"><x-facilities.icon name="check" /><div>
             @forelse(session('cancellation_results', []) as $result)
@@ -29,6 +31,16 @@
                 @if($booking->recurrence_series_id)<div class="facility-divider"><span class="facility-badge facility-badge--blue">Recurring event</span><p class="facility-small facility-muted">{{ $booking->recurrence_position }} of {{ $booking->recurrence_total }} · {{ $booking->recurrence_label }}</p></div>@endif
             </section>
             <div class="facility-stack">
+                <section class="facility-card">
+                    <h2>Revise reservation</h2>
+                    @if(app(\App\Services\FacilityRequesterRevisionService::class)->canEdit($booking))
+                        <p class="facility-muted">Revisions are subject to availability and are not guaranteed. Submitting returns the entire booking to For Approval.</p>
+                        <p class="facility-small facility-muted">Available until {{ $booking->start_datetime->copy()->subHours(72)->format('M j, Y g:i A') }}.</p>
+                        <a class="facility-button facility-button--outline" href="{{ route('facilities.requester.edit', $token) }}">Edit reservation</a>
+                    @else
+                        <p class="facility-muted">Revisions are unavailable within 3 days of the event, or when this booking is cancelled, rejected, archived, or deleted. Contact Facilities for assistance.</p>
+                    @endif
+                </section>
                 @if($booking->latestCancellationRequest?->status === 'review')
                     <section class="facility-card facility-state"><div class="facility-icon-tile facility-icon-tile--amber"><x-facilities.icon name="clock" /></div><span class="facility-badge facility-badge--amber">Awaiting review</span><h2>Cancellation requested</h2><p>Your booking remains active while Facilities reviews the cancellation and any billing arrangements.</p></section>
                 @endif

@@ -26,6 +26,8 @@ class ResourceReservation extends Model
         'user_id',
         'requester_email',
         'requester_name',
+        'room_terms_accepted_at',
+        'room_terms_version',
         'resource_id',
         'title',
         'description',
@@ -63,6 +65,7 @@ class ResourceReservation extends Model
     ];
 
     protected $casts = [
+        'room_terms_accepted_at' => 'datetime',
         'manually_archived_at' => 'datetime',
         'start_datetime' => 'datetime',
         'end_datetime' => 'datetime',
@@ -130,6 +133,11 @@ class ResourceReservation extends Model
     public function latestCancellationRequest()
     {
         return $this->hasOne(FacilityReservationCancellation::class, 'reservation_id')->latestOfMany();
+    }
+
+    public function latestRequesterRevision()
+    {
+        return $this->hasOne(FacilityRequesterRevision::class, 'reservation_id')->latestOfMany();
     }
 
     public function paymentProofs()

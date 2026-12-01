@@ -608,6 +608,10 @@ Route::get('/resources/book', function () {
     return view('public.resources.book');
 })->name('resources.book');
 
+Route::view('/resources/room-use-terms', 'public.resources.room-terms')->name('resources.room-terms');
+Route::view('/resources/terms-configuration', 'resources.room-terms-configuration')
+    ->middleware(['auth', 'role:facility.admin'])->name('resources.terms-configuration');
+
 Route::view('/resources/billing-configuration', 'resources.billing-configuration')
     ->middleware(['auth', 'role:facility.admin'])->name('resources.billing-configuration');
 
@@ -628,6 +632,10 @@ Route::controller(\App\Http\Controllers\FacilityPaymentVerificationController::c
 });
 Route::post('/resources/manage/{token}', [\App\Http\Controllers\FacilityRequesterCancellationController::class, 'cancel'])
     ->middleware('throttle:10,1')->name('facilities.requester.cancel');
+Route::get('/resources/manage/{token}/edit', [\App\Http\Controllers\FacilityRequesterRevisionController::class, 'edit'])
+    ->middleware('throttle:30,1')->name('facilities.requester.edit');
+Route::post('/resources/manage/{token}/edit', [\App\Http\Controllers\FacilityRequesterRevisionController::class, 'update'])
+    ->middleware('throttle:10,1')->name('facilities.requester.update');
 
 Route::get('/dev/facilities/billing-email/{scenario?}', \App\Http\Controllers\FacilityBillingPreviewController::class);
 

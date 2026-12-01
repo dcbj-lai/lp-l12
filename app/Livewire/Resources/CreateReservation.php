@@ -83,6 +83,12 @@ class CreateReservation extends Component
     #[Validate('nullable|string|max:500')]
     public $notes = '';
 
+    #[Validate('accepted', message: 'Please read and acknowledge the terms and conditions of room use.')]
+    public bool $room_terms_accepted = false;
+
+    #[\Livewire\Attributes\Locked]
+    public array $roomTerms = [];
+
     protected function messages(): array
     {
         return ['resource_id.required' => 'Room selection is required.', 'room_ids.required_without' => 'Room selection is required.'];
@@ -90,6 +96,7 @@ class CreateReservation extends Component
 
     public function mount()
     {
+        $this->roomTerms = \App\Support\FacilityRoomTerms::current();
         $this->rooms = Resource::where('type', 'room')->where('capacity', '>', 0)->get()
             ->sort(fn ($a, $b) => ($a->floorSortKey() <=> $b->floorSortKey()) ?: strcmp($a->name, $b->name))->values();
         $this->equipment = Resource::where('type', 'equipment')->where('total_quantity', '>', 0)->orderBy('name')->get();
@@ -147,6 +154,9 @@ class CreateReservation extends Component
         $recurrenceDates = [];
         try {
             $this->validate();
+            if (($this->roomTerms['version'] ?? null) !== \App\Support\FacilityRoomTerms::version()) {
+                throw ValidationException::withMessages(['room_terms_accepted' => 'The terms have changed. Reload this page and review the updated terms before submitting.']);
+            }
             $this->validate(['equipment_quantities.*' => 'integer|min:1', 'room_ids.*' => 'integer|distinct|exists:resources,id']);
             if ($this->end_time <= $this->start_time) {
                 throw ValidationException::withMessages(['end_time' => 'End time must be after start time.']);
@@ -192,6 +202,8 @@ class CreateReservation extends Component
                 'user_id' => null, // 🔥 public booking
                 'requester_email' => $this->requester_email,
                 'requester_name' => trim($this->requester_name),
+                'room_terms_accepted_at' => now(),
+                'room_terms_version' => $this->roomTerms['version'],
                 'resource_id' => $this->resource_id,
                 'room_ids' => $this->selectedRoomIds(),
                 'equipment_quantities' => $this->equipment_quantities,
@@ -222,6 +234,7 @@ class CreateReservation extends Component
             $this->reset([
                 'requester_email',
                 'requester_name',
+                'room_terms_accepted',
                 'resource_id',
                 'room_ids',
                 'selected_room_to_add',
@@ -253,6 +266,7 @@ class CreateReservation extends Component
             $this->recurrence_ends = 'after';
             $this->custom_interval = 1;
             $this->custom_unit = 'week';
+            $this->modal('booking-room-terms')->close();
 
         } catch (\Throwable $e) {
             foreach ($paths as $path) {

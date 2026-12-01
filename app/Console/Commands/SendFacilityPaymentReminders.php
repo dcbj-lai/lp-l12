@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 class SendFacilityPaymentReminders extends Command
 {
     protected $signature = 'facilities:payment-reminders';
-    protected $description = 'Queue payment reminders seven days before the SOA due date';
+    protected $description = 'Queue advance and weekly overdue payment reminders';
 
     public function handle(FacilityBillingEmailService $billing): int
     {
@@ -17,8 +17,12 @@ class SendFacilityPaymentReminders extends Command
         $skipped = 0;
         ResourceReservation::where('status', 'approved')->where('billing_status', 'billed')
             ->whereNull('paid_at')->whereNotNull('soa_path')->where('soa_email_pending', false)
-            ->whereDate('payment_due_at', today()->addDays(7))->chunkById(100, function ($reservations) use ($billing, &$queued, &$skipped) {
+            ->where(function ($query) {
+                $query->whereDate('payment_due_at', today()->addDays(7))
+                    ->orWhereDate('payment_due_at', '<', today());
+            })->chunkById(100, function ($reservations) use ($billing, &$queued, &$skipped) {
                 foreach ($reservations as $reservation) {
+                    if (!$billing->scheduledReminderDue($reservation)) continue;
                     try {
                         $billing->queueScheduledReminder($reservation->id);
                         $queued++;

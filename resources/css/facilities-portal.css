@@ -46,6 +46,21 @@
 .facility-button { display:inline-flex; min-height:40px; align-items:center; justify-content:center; gap:8px; padding:9px 14px; border:1px solid transparent; border-radius:9px; font-size:13px; line-height:1.35; font-weight:600; text-decoration:none; cursor:pointer; transition:background .15s,border-color .15s; }
 .facility-button--primary { background:#18181b; border-color:#18181b; color:#fff; }
 .facility-button--primary:hover { background:#34343a; }
+.facility-button--success { background:#15803d; border-color:#15803d; color:#fff; }
+.facility-button--success:hover { background:#166534; border-color:#166534; }
+.room-terms-content { font-family:var(--font-sans); font-size:14px; line-height:1.65; overflow-wrap:anywhere; }
+.room-terms-content p,.room-terms-content div { margin:0 0 .8em; }
+.room-terms-content h2 { font-size:20px; font-weight:700; line-height:1.35; margin:1em 0 .6em; }
+.room-terms-content h3 { font-size:16px; font-weight:650; line-height:1.4; margin:1em 0 .6em; }
+.room-terms-content ul { list-style:disc; padding-left:1.6em; margin:.6em 0; }
+.room-terms-content ol { list-style:decimal; padding-left:1.6em; margin:.6em 0; }
+.room-terms-content li { margin:.25em 0; }
+.room-terms-content blockquote { border-left:3px solid #d4d4d8; padding-left:1em; margin:.8em 0; }
+.room-terms-content > :first-child { margin-top:0; }
+.booking-terms-modal { box-sizing:border-box; width:calc(100vw - 24px); max-width:720px; min-width:0; max-height:calc(100dvh - 24px); overflow-y:auto; }
+.booking-terms-modal > div { min-width:0; max-width:100%; }
+.booking-terms-modal h2,.booking-terms-modal p { overflow-wrap:anywhere; white-space:normal; }
+@media(max-width:480px) { .booking-terms-modal { padding:16px; } .booking-terms-modal [data-flux-button] { white-space:normal; } }
 .facility-button--outline { background:#fff; border-color:#dedee3; color:#3f3f46; }
 .facility-button--outline:hover { background:#f8f9fa; border-color:#a1a1aa; }
 .facility-button--quiet { background:transparent; color:#71717a; }
