@@ -4,7 +4,9 @@ namespace App\Providers;
 
 // use App\Models\User;
 use App\Services\GoogleCredentialLoader;
+use App\Support\NginxUploadDirectory;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
 use OpenAI;
 use OpenAI\Client;
@@ -26,6 +28,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Cloud's Nginx buffers uploads here before PHP receives them. Repair
+        // a missing directory on page loads and health checks, including wakes.
+        if ($this->app->environment('production') && PHP_OS_FAMILY === 'Linux'
+            && ! NginxUploadDirectory::ensure()) {
+            Log::warning('Nginx upload buffer directory is unavailable.', ['path' => NginxUploadDirectory::PATH]);
+        }
+
         Gate::define('is-pnc', fn($user) => $user->hasAnyRole(['pnc.staff', 'pnc.admin', 'super.admin']));
         Gate::define('is-acad-admin', fn($user) => $user->hasAnyRole(['acad.admin', 'super.admin']));
         Gate::define('is-admin', fn($user) => $user->hasAnyRole(['sys.admin', 'super.admin']));
