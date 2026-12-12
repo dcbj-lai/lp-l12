@@ -75,6 +75,11 @@ class FacilityRequesterRevisionTest extends TestCase
         $this->assertSame('Original approval', $revision->before['approval']['approval_note']);
         $this->assertArrayHasKey('Number of pax', $revision->changes());
         Mail::assertQueued(FacilityReservationRevised::class, 2);
+        $html = (new FacilityReservationRevised($current, $revision))->to($current->requester_email)->render();
+        $this->assertStringContainsString('max-width:640px', $html);
+        $this->assertStringContainsString('What changed', $html);
+        $this->assertStringContainsString('Reservation details', $html);
+        $this->assertStringContainsString('Revised instructions', $html);
     }
 
     public function test_cutoff_is_inclusive_at_exactly_72_hours_and_checked_on_post(): void

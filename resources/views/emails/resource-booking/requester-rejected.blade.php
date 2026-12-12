@@ -2,7 +2,7 @@
 <html>
 
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
 
 <body style="margin:0;padding:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;">
@@ -11,8 +11,8 @@
         <tr>
             <td align="center">
 
-                <table width="600" cellpadding="0" cellspacing="0"
-                    style="background:#ffffff;border-radius:8px;border:1px solid #e4e4e7;overflow:hidden;">
+                <table width="100%" cellpadding="0" cellspacing="0"
+                    style="max-width:600px;background:#ffffff;border-radius:8px;border:1px solid #e4e4e7;overflow:hidden;">
 
                     <!-- Header -->
                     <tr>
