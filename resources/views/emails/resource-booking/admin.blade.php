@@ -2,7 +2,7 @@
 <html>
 
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>New Resource Booking Request</title>
 </head>
 
@@ -12,8 +12,8 @@
         <tr>
             <td align="center">
 
-                <table width="600" cellpadding="0" cellspacing="0"
-                    style="background:#ffffff;border-radius:8px;overflow:hidden;border:1px solid #e4e4e7;">
+                <table width="100%" cellpadding="0" cellspacing="0"
+                    style="max-width:600px;background:#ffffff;border-radius:8px;overflow:hidden;border:1px solid #e4e4e7;">
 
                     <!-- Header -->
                     <tr>

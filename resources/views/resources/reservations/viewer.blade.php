@@ -31,19 +31,28 @@
             <p class="text-sm text-zinc-500">{{ $reservation->start_datetime->format('M j, Y g:i A') }}–{{ $reservation->end_datetime->format('M j, Y g:i A') }} · {{ $reservation->room_names }}</p>
             <div><span class="rounded-md px-2 py-1 text-sm {{ $status === 'approved' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800' }}">{{ $status === 'approved' ? 'Approved' : 'For Approval' }}</span>@if($reservation->recurrence_series_id)<span class="ml-2 text-sm">Recurring event · {{ $reservation->recurrence_position }} of {{ $reservation->recurrence_total }} · {{ $reservation->recurrence_label }}</span>@endif</div>
             <p>{{ $reservation->number_of_pax }} pax · {{ $reservation->setup_arrangement }} setup</p>
+            <div class="min-w-0 break-words">
+                <p class="text-xs text-zinc-500">Requested by</p>
+                <p>{{ $reservation->requester_name ?: 'Name not provided' }}</p>
+                <p>{{ $reservation->requester_email }}</p>
+            </div>
             @include('resources.reservations.upload-status', ['booking' => $reservation])
             @if($reservation->equipment->isNotEmpty())<p>Equipment: {{ $reservation->equipment->map(fn ($item) => $item->name . ' × ' . $item->pivot->quantity)->join(', ') }}</p>@endif
             @if($reservation->notes)<p class="whitespace-pre-line">Notes: {{ $reservation->notes }}</p>@endif
             <x-facilities.floor-plan-button :reservation="$reservation" />
             @if($reservation->recurrence_series_id)
-                <details class="rounded-md border p-3">
-                    <summary class="cursor-pointer font-medium">View recurring dates</summary>
+                <x-facilities.reservation-card title="View recurring dates" metadata="">
                     <div class="mt-3 space-y-3">
                         @foreach($seriesDates->get($reservation->recurrence_series_id, collect()) as $date)
                             <section class="rounded-md border p-3 space-y-1">
                                 <p class="font-medium">{{ $date->start_datetime->format('M j, Y g:i A') }}–{{ $date->end_datetime->format('M j, Y g:i A') }}</p>
                                 <p>{{ $date->status === 'approved' ? 'Approved' : 'For Approval' }} · {{ $date->room_names }}</p>
                                 <p>{{ $date->number_of_pax }} pax · {{ $date->setup_arrangement }} setup</p>
+                                <div class="min-w-0 break-words">
+                                    <p class="text-xs text-zinc-500">Requested by</p>
+                                    <p>{{ $date->requester_name ?: 'Name not provided' }}</p>
+                                    <p>{{ $date->requester_email }}</p>
+                                </div>
                                 @include('resources.reservations.upload-status', ['booking' => $date])
                                 @if($date->equipment->isNotEmpty())<p>Equipment: {{ $date->equipment->map(fn ($item) => $item->name . ' × ' . $item->pivot->quantity)->join(', ') }}</p>@endif
                                 @if($date->notes)<p class="whitespace-pre-line">Notes: {{ $date->notes }}</p>@endif
@@ -51,7 +60,7 @@
                             </section>
                         @endforeach
                     </div>
-                </details>
+                </x-facilities.reservation-card>
             @endif
         </x-facilities.reservation-card>
     @empty<p>No {{ $status === 'approved' ? 'approved reservations' : 'reservations for approval' }}.</p>@endforelse

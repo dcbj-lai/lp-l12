@@ -1,12 +1,33 @@
-<h2>Reservation revised — For Approval</h2>
-<p>{{ $reservation->title }} · Reservation #{{ $reservation->id }}</p>
-<p>Your revised reservation requires approval again. Revisions are subject to availability and are not guaranteed. Any previous approval no longer applies.</p>
-<p><strong>Event schedule:</strong> {{ $reservation->start_datetime->format('M j, Y g:i A') }}–{{ $reservation->end_datetime->format('M j, Y g:i A') }}<br><strong>Rooms:</strong> {{ $reservation->room_names }}</p>
-<p><strong>Name:</strong> {{ $reservation->requester_name }}<br><strong>Email:</strong> {{ $reservation->requester_email }}<br><strong>Number of pax:</strong> {{ $reservation->number_of_pax }}<br><strong>Setup arrangement:</strong> {{ $reservation->setup_arrangement }}<br><strong>Contact number:</strong> {{ $reservation->contact_number }}<br><strong>Equipment:</strong> {{ $reservation->equipment->map(fn($item) => $item->name.' × '.$item->pivot->quantity)->join(', ') ?: 'None' }}<br><strong>Disposables and consumables:</strong> {{ $reservation->consumables ?: 'None' }}<br><strong>Notes:</strong> {{ $reservation->notes ?: 'None' }}</p>
-<p><strong>Reason:</strong> {{ $revision->reason }}</p>
-<table cellpadding="8" cellspacing="0" border="1"><thead><tr><th>Changed detail</th><th>Previous</th><th>Revised</th></tr></thead><tbody>
-@foreach($revision->changes() as $label => $change)<tr><th>{{ $label }}</th><td>{{ $change[0] }}</td><td><strong>{{ $change[1] }}</strong></td></tr>@endforeach
-</tbody></table>
-<p>Existing SOAs and payment records are retained. Facilities will review any billing adjustments separately.</p>
-@include('emails.resource-booking.requester-actions')
-<p>For questions or concerns, contact <a href="mailto:events.facilities@life.edu.ph">events.facilities@life.edu.ph</a>.</p>
+<x-facilities.email title="Reservation revised — For Approval">
+    <p style="margin:0 0 16px"><strong>{{ $reservation->title }}</strong><br><span style="color:#71717a">Reservation #{{ $reservation->id }}</span></p>
+    <div style="padding:14px 16px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;margin-bottom:24px"><strong style="color:#92400e">Approval required</strong><p style="margin:6px 0 0">Your revised reservation requires approval again. Revisions are subject to availability and are not guaranteed. Any previous approval no longer applies.</p></div>
+    <h2 style="font-size:17px;margin:24px 0 12px">What changed</h2>
+    <p style="margin:0 0 12px"><strong>Reason for revision:</strong><br>{{ $revision->reason }}</p>
+    <table width="100%" cellpadding="10" cellspacing="0" style="border-collapse:collapse;table-layout:fixed;font-size:14px;margin-bottom:24px">
+        @foreach($revision->changes() as $label => $change)
+            <tr><th colspan="2" align="left" style="padding:12px 10px 6px;background:#fafafa;border-top:1px solid #e4e4e7">{{ $label }}</th></tr>
+            <tr>
+                <td width="50%" valign="top" style="border-bottom:1px solid #e4e4e7;overflow-wrap:anywhere;word-break:break-word;white-space:pre-line"><span style="font-size:12px;color:#71717a">Previous</span><br>{{ $change[0] }}</td>
+                <td width="50%" valign="top" style="border-bottom:1px solid #e4e4e7;background:#fffbeb;overflow-wrap:anywhere;word-break:break-word;white-space:pre-line"><span style="font-size:12px;color:#92400e">Revised</span><br><strong>{{ $change[1] }}</strong></td>
+            </tr>
+        @endforeach
+    </table>
+    <h2 style="font-size:17px;margin:24px 0 12px">Reservation details</h2>
+    @php($detailRows = [
+        'Event schedule' => $reservation->start_datetime->format('M j, Y g:i A').'–'.$reservation->end_datetime->format('M j, Y g:i A'),
+        'Rooms' => $reservation->room_names,
+        'Name' => $reservation->requester_name,
+        'Email' => $reservation->requester_email,
+        'Number of pax' => $reservation->number_of_pax,
+        'Setup arrangement' => $reservation->setup_arrangement,
+        'Contact number' => $reservation->contact_number,
+        'Equipment' => $reservation->equipment->map(fn($item) => $item->name.' × '.$item->pivot->quantity)->join(', ') ?: 'None',
+        'Disposables and consumables' => $reservation->consumables ?: 'None',
+        'Notes' => $reservation->notes ?: 'None',
+    ])
+    <table width="100%" cellpadding="10" cellspacing="0" style="border-collapse:collapse;table-layout:fixed;font-size:14px">
+        @foreach($detailRows as $label => $value)<tr style="border-bottom:1px solid #e4e4e7"><th width="35%" align="left" valign="top" style="font-weight:600;color:#52525b;overflow-wrap:anywhere">{{ $label }}</th><td width="65%" valign="top" style="overflow-wrap:anywhere;word-break:break-word;white-space:pre-line">{{ $value }}</td></tr>@endforeach
+    </table>
+    <p style="padding:14px 16px;background:#f4f4f5;border-radius:8px;font-size:13px;color:#52525b">Existing SOAs and payment records are retained. Facilities will review any billing adjustments separately.</p>
+    @include('emails.resource-booking.requester-actions')
+</x-facilities.email>

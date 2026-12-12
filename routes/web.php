@@ -638,6 +638,15 @@ Route::post('/resources/manage/{token}/edit', [\App\Http\Controllers\FacilityReq
     ->middleware('throttle:10,1')->name('facilities.requester.update');
 
 Route::get('/dev/facilities/billing-email/{scenario?}', \App\Http\Controllers\FacilityBillingPreviewController::class);
+Route::get('/dev/facilities/revision-email', function () {
+    abort_unless(app()->environment('local'), 404);
+    $revision = \App\Models\FacilityRequesterRevision::whereIn('reservation_id',
+        \App\Models\ResourceReservation::where('title', 'like', '[LOCAL TEST Dec1]%')->select('id'))
+        ->latest('id')->firstOrFail();
+    $booking = \App\Models\ResourceReservation::findOrFail($revision->reservation_id);
+    return response((new \App\Mail\FacilityReservationRevised($booking, $revision))->to($booking->requester_email)->render())
+        ->header('Cache-Control', 'private, no-store')->header('Referrer-Policy', 'no-referrer');
+});
 
 /**App Launcher */
 Route::get('/launcher', function () {

@@ -1,4 +1,4 @@
-<h2>{{ $label }}</h2>
+<x-facilities.email :title="$label">
 <p><strong>{{ $details['title'] }}</strong> · #{{ $details['id'] }}</p>
 <p>{{ $details['schedule'] }}</p>
 <p>Rooms: {{ $details['rooms'] }}</p>
@@ -10,5 +10,7 @@
 @else
     <p>The reservation remains active. Please contact facilities to discuss your request.</p>
 @endif
-<p>For questions or concerns, contact events.facilities@life.edu.ph.</p>
+
 @include('emails.resource-booking.requester-actions')
+
+</x-facilities.email>

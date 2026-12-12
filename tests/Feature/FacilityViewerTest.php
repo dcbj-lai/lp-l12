@@ -58,6 +58,25 @@ class FacilityViewerTest extends TestCase
         Livewire::test(\App\Livewire\Resources\ReservationIndex::class)->assertForbidden();
     }
 
+    public function test_requester_details_are_visible_on_both_tabs_and_recurring_dates(): void
+    {
+        $this->viewer();
+        $approved = $this->reservation('approved', 'Requester visibility approved');
+        $approved->update(['requester_name' => 'Approved organizer', 'requester_email' => 'approved-organizer@example.test',
+            'recurrence_series_id' => 'requester-visibility']);
+        $pending = $this->reservation('pending', 'Requester visibility pending');
+        $pending->update(['requester_name' => 'Pending organizer', 'requester_email' => 'pending-organizer@example.test',
+            'recurrence_series_id' => 'requester-visibility']);
+        foreach (['approved', 'pending'] as $status) {
+            $this->get('/resources/reservations?status='.$status)->assertOk()
+                ->assertSee('Requested by')->assertSee('Approved organizer')->assertSee('approved-organizer@example.test')
+                ->assertSee('Pending organizer')->assertSee('pending-organizer@example.test')
+                ->assertDontSee('private-soa.pdf')->assertDontSee('private-proof.pdf');
+        }
+        $approved->update(['requester_name' => null]);
+        $this->get('/resources/reservations')->assertOk()->assertSee('Name not provided')->assertSee('approved-organizer@example.test');
+    }
+
     public function test_floor_plans_require_current_approved_or_pending_status(): void
     {
         $this->viewer();
